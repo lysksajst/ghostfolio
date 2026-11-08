@@ -1,6 +1,6 @@
-import { UserService } from '@ghostfolio/api/app/user/user.service';
 import { ApiKeyService } from '@ghostfolio/api/services/api-key/api-key.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { HEADER_KEY_TOKEN } from '@ghostfolio/common/config';
 import { hasRole } from '@ghostfolio/common/permissions';
 
@@ -53,11 +53,14 @@ export class ApiKeyStrategy extends PassportStrategy(
   private async validateApiKey(apiKey: string) {
     if (apiKey) {
       try {
-        const { id } = await this.apiKeyService.getUserByApiKey(apiKey);
-        const user = await this.userService.user({ id });
+        const userOfApiKey = await this.apiKeyService.getUserByApiKey(apiKey);
 
-        if (user) {
-          return user;
+        if (userOfApiKey) {
+          const user = await this.userService.user({ id: userOfApiKey.id });
+
+          if (user) {
+            return user;
+          }
         }
       } catch {}
     }

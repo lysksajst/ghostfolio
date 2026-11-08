@@ -1,4 +1,3 @@
-import { UserService } from '@ghostfolio/api/app/user/user.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
@@ -7,6 +6,7 @@ import { MarketDataService } from '@ghostfolio/api/services/market-data/market-d
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { SubscriptionService } from '@ghostfolio/api/services/subscription/subscription.service';
+import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
   DEFAULT_CURRENCY,
   ghostfolioFearAndGreedIndexSymbolStocks,
@@ -49,7 +49,7 @@ export class InfoService {
     const info: Partial<InfoItem> = {};
     let isReadOnlyMode: boolean | undefined;
     let latestFearAndGreedStocksMarketDataPromise:
-      Promise<MarketData> | undefined;
+      Promise<MarketData | null> | undefined;
 
     const globalPermissions: string[] = [];
 
@@ -109,14 +109,16 @@ export class InfoService {
       isUserSignupEnabled,
       latestFearAndGreedStocksMarketData,
       statistics,
-      subscriptionOffer
+      subscriptionOffer,
+      subscriptionOfferMax
     ] = await Promise.all([
       this.benchmarkService.getBenchmarkAssetProfiles(),
       this.getDemoAuthToken(),
       this.propertyService.isUserSignupEnabled(),
       latestFearAndGreedStocksMarketDataPromise,
       this.getStatistics(),
-      this.subscriptionService.getSubscriptionOffer({ key: 'default' })
+      this.subscriptionService.getSubscriptionOffer({ key: 'default' }),
+      this.subscriptionService.getSubscriptionOffer({ key: 'max' })
     ]);
 
     if (isUserSignupEnabled) {
@@ -131,6 +133,7 @@ export class InfoService {
       isReadOnlyMode,
       statistics,
       subscriptionOffer,
+      subscriptionOfferMax,
       baseCurrency: DEFAULT_CURRENCY,
       currencies: this.exchangeRateDataService.getCurrencies(),
       fearAndGreedStocksMarketPrice:

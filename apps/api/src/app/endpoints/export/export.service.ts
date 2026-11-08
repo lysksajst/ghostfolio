@@ -1,6 +1,6 @@
-import { AccountService } from '@ghostfolio/api/app/account/account.service';
-import { ActivitiesService } from '@ghostfolio/api/app/activities/activities.service';
 import { environment } from '@ghostfolio/api/environments/environment';
+import { AccountService } from '@ghostfolio/api/services/account/account.service';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
 import {
@@ -116,9 +116,15 @@ export class ExportService {
           }
 
           return {
-            balances: balances.map(({ date, value }) => {
-              return { date: date.toISOString(), value };
-            }),
+            balances: balances.map(
+              ({ comment: balanceComment, date, value }) => {
+                return {
+                  ...(balanceComment ? { comment: balanceComment } : {}),
+                  value,
+                  date: date.toISOString()
+                };
+              }
+            ),
             comment,
             currency,
             id,
